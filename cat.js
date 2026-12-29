@@ -2,7 +2,8 @@
 const cv=document.querySelector('canvas'),g=cv.getContext('2d'),TAU=Math.PI*2;
 let W,H;function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
 const cat={x:W*.83,y:H*.86,a:Math.PI/2,v:0,step:0},toy={x:W*.83,y:H*.86+60};
-let state='look',t=0,left=2.5,clock=0,still=9,turnNo=0,look=1,shut=0,lick=0,cute=0,hearts=[];
+let state='look',t=0,left=2.5,clock=0,still=9,turnNo=0,look=1,shut=0,lick=0,cute=0,neck=0,hearts=[];
+const NECK=Math.PI/3; // the head never turns more than 60° from the body
 const lerp=(a,b,k)=>a+(b-a)*k,turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 function set(s,d){state=s;t=0;left=d??{look:2.6,groom:3.8,cute:3,sit:1.2,chase:99}[s]}
 function point(e){still=0;toy.x=e.clientX;toy.y=e.clientY}
@@ -41,7 +42,7 @@ function draw(){
  fluff(-24,0,27,29-m*2,INK,0,1.2);
  g.restore();
  /* head, drawn in face coordinates: ears up, nose down */
- let fa=turn(cat.a-Math.PI/2,0,look);
+ let fa=cat.a-Math.PI/2+neck;
  if(state==='cute')fa=Math.sin(clock*2.5)*.28*cute;
  if(state==='groom')fa=turn(fa,cat.a-Math.PI/2+.5,.8);
  const hx=Math.cos(cat.a)*4,hy=Math.sin(cat.a)*4+(state==='groom'?lick*4:0);
@@ -85,6 +86,9 @@ function frame(now){
  cat.x=Math.max(50,Math.min(W-50,cat.x+Math.cos(cat.a)*cat.v*dt));
  cat.y=Math.max(60,Math.min(H-60,cat.y+Math.sin(cat.a)*cat.v*dt));
  cat.step+=cat.v*dt*.075;
+ /* head stays with the body and turns at most 60° towards where the cursor last rested */
+ const off=dist>10?turn(0,Math.atan2(dy,dx)-cat.a,1):0;
+ neck=lerp(neck,state==='chase'?0:Math.max(-NECK,Math.min(NECK,off)),Math.min(1,dt*6));
  const want={chase:0,sit:.2,look:1,groom:.75,cute:1}[state];
  look=lerp(look,want,Math.min(1,dt*7));
  cute=lerp(cute,state==='cute'?1:0,Math.min(1,dt*4));
