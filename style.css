@@ -1,97 +1,176 @@
-@import url('https://fonts.googleapis.com/css2?family=Poiret+One:wght@400;700&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/m-plus-rounded-1c@5/400.css');
 
 :root {
-    color-scheme: light dark;
-    --light-bg: snow;
-    --light-color: black;
-    --dark-bg: black;
-    --dark-color: snow;
-    --main-font: 'Poiret One', sans-serif;
+    --row: 44vh;
+    --edge: 24px;
 }
 
 * {
-    background-color: light-dark(var(--light-bg), var(--dark-bg));
-    color: light-dark(var(--light-color), var(--dark-color));
-    font-family: var(--main-font);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
 
-.container {
-    width: 100%;
+body {
+    height: 100vh;
+    overflow: hidden;
+    touch-action: none;
+    background: #fff;
+    color: #333;
+    font-family: 'M PLUS Rounded 1c', sans-serif;
 }
 
-.left {
+.stage {
     position: fixed;
-    bottom: 0px;
-    width: 20%;
+    inset: 0;
+    overflow: hidden;
+    perspective: 200vh;
+    perspective-origin: 50% 100%;
 }
 
-.right {
-    float: right;
+.floor,
+.pin {
+    position: absolute;
+    bottom: 0;
+    left: -33.333vw;
+    width: 166.667vw;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(6, var(--row));
+    transform: rotateX(25deg);
+    transform-origin: 50% 100%;
 }
 
-h1 {
-    font-size: 5vw;
-    text-align: right;
-    margin: 0.2em 0;
-    text-decoration: bold;
+.pin {
+    pointer-events: none;
 }
 
-h2 {
-    font-size: 5vw;
+.tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 6px;
+    overflow-wrap: anywhere;
+    color: inherit;
+    text-decoration: none;
+    background: #fff;
+    border: var(--edge) solid transparent;
+    /* furry #7f96c6 line; neighbouring tiles overlap into one */
+    border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%27-5%25%27%20y%3D%27-5%25%27%20width%3D%27110%25%27%20height%3D%27110%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.22%27%20numOctaves%3D%272%27%20seed%3D%273%27/%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20scale%3D%277%27%20xChannelSelector%3D%27R%27%20yChannelSelector%3D%27G%27/%3E%3C/filter%3E%3Cpath%20fill%3D%27%237f96c6%27%20d%3D%27M4%204H20A16%2016%200%200%200%204%2020ZM236%204V20A16%2016%200%200%200%20220%204ZM236%20236H220A16%2016%200%200%200%20236%20220ZM4%20236V220A16%2016%200%200%200%2020%20236Z%27/%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%27232%27%20height%3D%27232%27%20rx%3D%2716%27%20fill%3D%27none%27%20stroke%3D%27%237f96c6%27%20stroke-width%3D%274%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E") 24 / var(--edge) / 4px round;
+}
+
+a.tile:hover {
+    background: #f4f4f4;
+}
+
+.me {
+    grid-area: 5 / 3;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    pointer-events: auto;
 }
 
 h1,
 h2 {
-    transition: letter-spacing 0.3s ease-in-out;
+    font-weight: 400;
+    font-size: clamp(17px, 2.8vw, 44px);
 }
 
-h1:hover,
-h2:hover {
-    letter-spacing: 0.05em;
+.me h1 {
+    font-size: clamp(32px, 6vw, 96px);
 }
 
-p {
-    font-size: 1.5vw
+.me .icons svg,
+.swap .icons svg {
+    width: clamp(30px, 3.6vw, 56px);
+    height: clamp(30px, 3.6vw, 56px);
 }
 
-h1 .hover,
-h2 .hover {
+.icons {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+.icons a {
+    color: inherit;
+}
+
+.icons a:hover {
+    color: #7f96c6;
+}
+
+.icons svg {
+    display: block;
+    width: clamp(24px, 2.4vw, 36px);
+    height: clamp(24px, 2.4vw, 36px);
+    fill: currentColor;
+}
+
+.icons a {
+    color: inherit;
+}
+
+/* on hover, tap or keyboard focus: icon links appear under the title */
+.swap .icons {
+    display: none;
+    margin-top: 12px;
+}
+
+.swap:hover .icons,
+.swap:focus-within .icons {
+    display: flex;
+}
+
+.hover,
+.tile:hover .text {
     display: none;
 }
 
-h1:hover .text,
-h2:hover .text {
-    display: none;
-}
-
-h1:hover .hover,
-h2:hover .hover {
+.tile:hover .hover {
     display: inline;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-a:hover {
-    opacity: 0.8;
-}
-
-a::after {
-    content: '';
+#pet {
     position: fixed;
+    inset: 0;
     width: 100%;
-    height: 8px;
-    bottom: 0;
-    left: 0;
-    background-color: currentColor;
-    visibility: hidden;
-    transform: scaleX(0);
-    transition: all 0.3s ease-in-out;
+    height: 100%;
+    pointer-events: none;
 }
 
-a:hover::after {
-    visibility: visible;
-    transform: scaleX(1);
+@media (max-width: 640px) {
+    .me h1 {
+        font-size: 30px;
+    }
+
+    .me .icons svg,
+    .swap .icons svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    :root {
+        --edge: 12px;
+    }
+
+    .tile {
+        padding: 0;
+    }
+
+    h1,
+    h2 {
+        font-size: 14px;
+    }
+
+    .icons {
+        gap: 10px;
+    }
+
+    .icons svg {
+        width: 20px;
+        height: 20px;
+    }
 }
