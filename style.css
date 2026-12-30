@@ -79,13 +79,17 @@ h2 {
 }
 
 .me h1 {
-    font-size: clamp(32px, 6vw, 96px);
+    font-size: clamp(32px, min(9vw, 18vh), 144px);
 }
 
-.me .icons svg,
+.me .icons svg {
+    width: clamp(30px, min(5vw, 10vh), 80px);
+    height: clamp(30px, min(5vw, 10vh), 80px);
+}
+
 .swap .icons svg {
-    width: clamp(30px, 3.6vw, 56px);
-    height: clamp(30px, 3.6vw, 56px);
+    width: clamp(40px, min(4.8vw, 9.5vh), 76px);
+    height: clamp(40px, min(4.8vw, 9.5vh), 76px);
 }
 
 .icons {
@@ -98,8 +102,9 @@ h2 {
     color: inherit;
 }
 
-.icons a:hover {
-    color: #7f96c6;
+.icons a:hover,
+.icons a:focus-visible {
+    color: #bcdc50; /* cat eye green */
 }
 
 .icons svg {
@@ -143,13 +148,17 @@ h2 {
 
 @media (max-width: 640px) {
     .me h1 {
-        font-size: 30px;
+        font-size: 44px;
     }
 
-    .me .icons svg,
+    .me .icons svg {
+        width: 26px;
+        height: 26px;
+    }
+
     .swap .icons svg {
-        width: 22px;
-        height: 22px;
+        width: 30px;
+        height: 30px;
     }
 
     :root {
