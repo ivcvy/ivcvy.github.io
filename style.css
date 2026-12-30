@@ -14,7 +14,6 @@
 body {
     height: 100vh;
     overflow: hidden;
-    touch-action: none;
     background: #fff;
     color: #333;
     font-family: 'M PLUS Rounded 1c', sans-serif;
@@ -42,26 +41,23 @@ body {
 }
 
 .pin {
+    z-index: 1;
     pointer-events: none;
 }
 
 .tile {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
     min-width: 0;
     padding: 6px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     color: inherit;
     text-decoration: none;
     background: #fff;
     border: var(--edge) solid transparent;
-    /* furry #7f96c6 line; neighbouring tiles overlap into one */
     border-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%27-5%25%27%20y%3D%27-5%25%27%20width%3D%27110%25%27%20height%3D%27110%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.22%27%20numOctaves%3D%272%27%20seed%3D%273%27/%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20scale%3D%277%27%20xChannelSelector%3D%27R%27%20yChannelSelector%3D%27G%27/%3E%3C/filter%3E%3Cpath%20fill%3D%27%237f96c6%27%20d%3D%27M4%204H20A16%2016%200%200%200%204%2020ZM236%204V20A16%2016%200%200%200%20220%204ZM236%20236H220A16%2016%200%200%200%20236%20220ZM4%20236V220A16%2016%200%200%200%2020%20236Z%27/%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%27232%27%20height%3D%27232%27%20rx%3D%2716%27%20fill%3D%27none%27%20stroke%3D%27%237f96c6%27%20stroke-width%3D%274%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E") 24 / var(--edge) / 4px round;
-}
-
-a.tile:hover {
-    background: #f4f4f4;
 }
 
 .me {
@@ -75,11 +71,13 @@ a.tile:hover {
 h1,
 h2 {
     font-weight: 400;
-    font-size: clamp(17px, 2.8vw, 44px);
+    font-size: clamp(12px, min(calc(1rem + 1.55vw), 6vh), 44px);
+    line-height: 1.2;
 }
 
 .me h1 {
-    font-size: clamp(32px, min(9vw, 18vh), 144px);
+    font-size: clamp(28px, min(calc(3rem + 5.25vw), 16vh), 144px);
+    line-height: 1.15;
 }
 
 .me .icons svg {
@@ -102,40 +100,154 @@ h2 {
     color: inherit;
 }
 
-.icons a:hover,
-.icons a:focus-visible {
-    color: #bcdc50; /* cat eye green */
+.icons a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
 }
 
 .icons svg {
     display: block;
-    width: clamp(24px, 2.4vw, 36px);
-    height: clamp(24px, 2.4vw, 36px);
     fill: currentColor;
 }
 
-.icons a {
-    color: inherit;
+.note {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 10px 18px;
+    overflow-wrap: anywhere;
+    text-align: center;
+    font-size: 18px;
+    background: #fff;
+    border: 3px dashed #7f96c6;
+    border-radius: 16px;
 }
 
-/* on hover, tap or keyboard focus: icon links appear under the title */
-.swap .icons {
+.note:empty {
     display: none;
+}
+
+.main {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+
+.main::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--edge));
+}
+
+.swap .icons a {
+    position: relative;
+    z-index: 1;
+}
+
+.swap .icons {
     margin-top: 12px;
 }
 
-.swap:hover .icons,
-.swap:focus-within .icons {
-    display: flex;
+.swap {
+    padding: 6px 20px;
 }
 
-.hover,
-.tile:hover .text {
+.swap {
+    color: #7f96c6;
+    transition: color .2s;
+}
+
+.swap:hover,
+.swap:focus-within {
+    color: #100e12;
+}
+
+.tile .icons a:hover,
+.tile .icons a:focus-visible {
+    color: #7c9f16;
+}
+
+.swap:hover,
+.me:hover,
+.tile:focus-visible,
+.tile:has(:focus-visible) {
+    outline: none;
+}
+
+.swap:hover::after,
+.me:hover::after,
+.tile:focus-visible::after,
+.tile:has(:focus-visible)::after,
+.lines .box::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 4px dashed #7f96c6;
+    border-radius: 24px;
+    pointer-events: none;
+}
+
+.me .title {
+    display: grid;
+    align-items: center;
+}
+
+.me .title > * {
+    grid-area: 1 / 1;
+    transition: opacity .35s;
+}
+
+.me .role {
+    font-size: clamp(13px, min(calc(1rem + 1.72vw), 5vh), 44px);
+    opacity: 0;
+}
+
+.me:hover h1,
+.me:focus-within h1 {
+    opacity: 0;
+}
+
+.me:hover .role,
+.me:focus-within .role {
+    opacity: 1;
+}
+
+.lines {
+    pointer-events: none;
+}
+
+.content {
+    filter: invert(1);
+    mix-blend-mode: difference;
+}
+
+.content .tile {
+    background: transparent;
+    border-image: none;
+}
+
+.stage.content .tile::after {
     display: none;
 }
 
-.tile:hover .hover {
-    display: inline;
+.content .tile:not(.on) > *,
+.lines .tile.on > * {
+    opacity: 0;
+}
+
+.swap .icons {
+    pointer-events: none;
+}
+
+.swap .icons a {
+    pointer-events: auto;
 }
 
 #pet {
@@ -146,19 +258,19 @@ h2 {
     pointer-events: none;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
     .me h1 {
         font-size: 44px;
     }
 
     .me .icons svg {
-        width: 26px;
-        height: 26px;
+        width: min(26px, 6vw);
+        height: min(26px, 6vw);
     }
 
     .swap .icons svg {
-        width: 30px;
-        height: 30px;
+        width: min(30px, 6.5vw);
+        height: min(30px, 6.5vw);
     }
 
     :root {
@@ -174,12 +286,136 @@ h2 {
         font-size: 14px;
     }
 
-    .icons {
-        gap: 10px;
+    .me .role {
+        font-size: 13px;
     }
 
-    .icons svg {
-        width: 20px;
-        height: 20px;
+    .note {
+        font-size: 15px;
+    }
+
+    h2 {
+        hyphens: auto;
+    }
+
+    .icons {
+        gap: 0;
+        margin-top: 4px;
+    }
+
+    .swap .icons {
+        margin-top: 2px;
+    }
+
+    .me .icons {
+        justify-content: center;
+        align-self: stretch;
+    }
+
+    .icons,
+    .swap .icons {
+        margin: 2px -12px 0;
+    }
+
+    .icons a {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 64px;
+    }
+}
+
+@media (max-width: 600px) {
+    .swap {
+        padding: 0;
+    }
+
+    .swap:hover::after,
+    .me:hover::after,
+    .tile:focus-visible::after,
+    .tile:has(:focus-visible)::after,
+    .lines .box::after {
+        inset: -9px;
+        border-width: 2px;
+        border-radius: 14px;
+    }
+}
+
+@media (max-height: 500px) and (min-width: 601px) {
+    .swap:hover::after,
+    .me:hover::after,
+    .tile:focus-visible::after,
+    .tile:has(:focus-visible)::after,
+    .lines .box::after {
+        inset: -3px;
+        border-width: 3px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-height: 500px) {
+    :root {
+        --row: 50vh;
+        --edge: 8px;
+    }
+
+    h2 {
+        font-size: clamp(12px, min(calc(1rem + 1.55vw), 6vh), 44px);
+    }
+
+    .me h1 {
+        font-size: min(calc(3rem + 5.25vw), 17vh);
+    }
+
+    .me .role {
+        font-size: clamp(11px, 5vh, 24px);
+        line-height: 1.2;
+    }
+
+    .swap {
+        padding: 2px 8px;
+    }
+
+    .me {
+        padding: 2px;
+    }
+
+    .me .icons svg,
+    .swap .icons svg {
+        width: min(32px, 8.5vh, 7vw);
+        height: min(32px, 8.5vh, 7vw);
+    }
+
+    .icons,
+    .swap .icons {
+        flex-wrap: nowrap;
+        gap: 0;
+        margin: 2px 0 0;
+    }
+
+    .me .icons {
+        align-self: stretch;
+        justify-content: center;
+    }
+
+    .icons a {
+        flex: 0 1 52px;
+        min-width: 0;
+        min-height: min(56px, 16vh);
+        padding: 0;
+    }
+}
+
+@media (max-height: 300px) {
+    :root {
+        --edge: 6px;
+    }
+
+    h2 {
+        font-size: 12px;
+        line-height: 1.1;
+    }
+
+    .swap {
+        padding: 0 3px;
     }
 }
